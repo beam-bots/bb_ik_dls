@@ -52,9 +52,9 @@ robot = MyRobot.robot()
 # Solve for end-effector to reach target position
 target = Vec3.new(0.4, 0.2, 0.1)
 
-case BB.IK.DLS.solve(robot, state, :end_effector, target) do
+case BB.IK.DLS.solve(robot, state, :base_link, :end_effector, target) do
   {:ok, positions, meta} ->
-    BB.Robot.State.set_positions(state, positions)
+    BB.Robot.State.set_configurations(state, positions)
     IO.puts("Solved in #{meta.iterations} iterations")
 
   {:error, %BB.Error.Kinematics.NoSolution{residual: residual}} ->
@@ -71,7 +71,7 @@ target = Transform.from_position_quaternion(
   Quaternion.from_axis_angle(Vec3.unit_z(), :math.pi() / 4)
 )
 
-{:ok, positions, meta} = BB.IK.DLS.solve(robot, state, :gripper, target)
+{:ok, positions, meta} = BB.IK.DLS.solve(robot, state, :base_link, :gripper, target)
 
 # Or with axis constraint (point tool in a direction)
 target = {Vec3.new(0.3, 0.2, 0.1), {:axis, Vec3.unit_z()}}
@@ -81,13 +81,15 @@ target = {Vec3.new(0.3, 0.2, 0.1), {:axis, Vec3.unit_z()}}
 
 ```elixir
 # Move end-effector using BB.Motion integration
-case BB.IK.DLS.Motion.move_to(MyRobot, :gripper, {0.3, 0.2, 0.1}, source_link: :base_link) do
+target = Vec3.new(0.3, 0.2, 0.1)
+
+case BB.IK.DLS.Motion.move_to(MyRobot, :gripper, target, source_link: :base_link) do
   {:ok, meta} -> IO.puts("Reached in #{meta.iterations} iterations")
   {:error, error} -> IO.puts("Failed: #{Exception.message(error)}")
 end
 
 # Coordinated multi-limb motion
-targets = %{left_foot: {0.1, 0.0, 0.0}, right_foot: {-0.1, 0.0, 0.0}}
+targets = %{left_foot: Vec3.new(0.1, 0.0, 0.0), right_foot: Vec3.new(-0.1, 0.0, 0.0)}
 BB.IK.DLS.Motion.move_to_multi(MyRobot, targets, source_link: :base_link)
 ```
 
@@ -99,12 +101,12 @@ BB.IK.DLS.Motion.move_to_multi(MyRobot, targets, source_link: :base_link)
   robot: MyRobot,
   target_link: :gripper,
   source_link: :base_link,
-  initial_target: {0.3, 0.2, 0.1},
+  initial_target: Vec3.new(0.3, 0.2, 0.1),
   update_rate: 30
 )
 
 # Update target from vision callback
-BB.IK.DLS.Tracker.update_target(tracker, {0.35, 0.25, 0.15})
+BB.IK.DLS.Tracker.update_target(tracker, Vec3.new(0.35, 0.25, 0.15))
 
 # Stop tracking
 {:ok, final_positions} = BB.IK.DLS.Tracker.stop(tracker)

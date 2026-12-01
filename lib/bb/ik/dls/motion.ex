@@ -11,25 +11,26 @@ defmodule BB.IK.DLS.Motion do
 
   ## Single Target
 
+      target = BB.Math.Vec3.new(0.3, 0.2, 0.1)
+
       # Move end-effector to target position
-      case BB.IK.DLS.Motion.move_to(MyRobot, :gripper, {0.3, 0.2, 0.1},
-             source_link: :base_link
-           ) do
+      case BB.IK.DLS.Motion.move_to(MyRobot, :gripper, target, source_link: :base_link) do
         {:ok, meta} -> IO.puts("Reached in \#{meta.iterations} iterations")
         {:error, error} -> IO.puts("Failed: \#{Exception.message(error)}")
       end
 
       # Just solve without moving (for validation)
-      case BB.IK.DLS.Motion.solve(MyRobot, :gripper, {0.3, 0.2, 0.1},
-             source_link: :base_link
-           ) do
+      case BB.IK.DLS.Motion.solve(MyRobot, :gripper, target, source_link: :base_link) do
         {:ok, positions, meta} -> IO.inspect(positions)
         {:error, error} -> IO.puts("Unreachable: \#{Exception.message(error)}")
       end
 
   ## Multiple Targets (for gait, coordinated motion)
 
-      targets = %{left_foot: {0.1, 0.0, 0.0}, right_foot: {-0.1, 0.0, 0.0}}
+      targets = %{
+        left_foot: BB.Math.Vec3.new(0.1, 0.0, 0.0),
+        right_foot: BB.Math.Vec3.new(-0.1, 0.0, 0.0)
+      }
 
       case BB.IK.DLS.Motion.move_to_multi(MyRobot, targets, source_link: :base_link) do
         {:ok, results} -> IO.puts("All targets reached")
@@ -115,7 +116,7 @@ defmodule BB.IK.DLS.Motion do
 
   ## Examples
 
-      BB.IK.DLS.Motion.move_to(MyRobot, :gripper, {0.3, 0.2, 0.1},
+      BB.IK.DLS.Motion.move_to(MyRobot, :gripper, BB.Math.Vec3.new(0.3, 0.2, 0.1),
         source_link: :base_link
       )
 
@@ -199,8 +200,8 @@ defmodule BB.IK.DLS.Motion do
       alias BB.Error.Kinematics.MultiFailed
 
       targets = %{
-        left_foot: {0.1, 0.0, 0.0},
-        right_foot: {-0.1, 0.0, 0.0}
+        left_foot: BB.Math.Vec3.new(0.1, 0.0, 0.0),
+        right_foot: BB.Math.Vec3.new(-0.1, 0.0, 0.0)
       }
 
       case BB.IK.DLS.Motion.move_to_multi(MyRobot, targets, source_link: :base_link) do
@@ -240,7 +241,10 @@ defmodule BB.IK.DLS.Motion do
 
       alias BB.Error.Kinematics.MultiFailed
 
-      targets = %{left_foot: {0.1, 0.0, 0.0}, right_foot: {-0.1, 0.0, 0.0}}
+      targets = %{
+        left_foot: BB.Math.Vec3.new(0.1, 0.0, 0.0),
+        right_foot: BB.Math.Vec3.new(-0.1, 0.0, 0.0)
+      }
 
       case BB.IK.DLS.Motion.solve_multi(MyRobot, targets, source_link: :base_link) do
         {:ok, results} ->

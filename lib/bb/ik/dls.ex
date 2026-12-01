@@ -28,9 +28,9 @@ defmodule BB.IK.DLS do
       # Solve for end-effector to reach target position
       target = Vec3.new(0.4, 0.2, 0.1)
 
-      case BB.IK.DLS.solve(robot, state, :end_effector, target) do
+      case BB.IK.DLS.solve(robot, state, :base_link, :end_effector, target) do
         {:ok, positions, meta} ->
-          BB.Robot.State.set_positions(state, positions)
+          BB.Robot.State.set_configurations(state, positions)
           IO.puts("Solved in \#{meta.iterations} iterations")
 
         {:error, %BB.Error.Kinematics.NoSolution{residual: residual}} ->

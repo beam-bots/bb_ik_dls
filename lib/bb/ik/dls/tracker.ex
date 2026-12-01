@@ -17,12 +17,12 @@ defmodule BB.IK.DLS.Tracker do
         robot: MyRobot,
         target_link: :gripper,
         source_link: :base_link,
-        initial_target: {0.3, 0.2, 0.1},
+        initial_target: BB.Math.Vec3.new(0.3, 0.2, 0.1),
         update_rate: 30
       )
 
       # Update target from vision callback
-      BB.IK.DLS.Tracker.update_target(pid, {0.35, 0.25, 0.15})
+      BB.IK.DLS.Tracker.update_target(pid, BB.Math.Vec3.new(0.35, 0.25, 0.15))
 
       # Check status
       %{residual: 0.001, tracking: true} = BB.IK.DLS.Tracker.status(pid)
