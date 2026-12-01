@@ -73,8 +73,11 @@ defmodule BB.IK.DLS do
 
   ## Comparison with FABRIK
 
-  - **DLS**: Better orientation control, handles 6-DOF arms well, slower per iteration
-  - **FABRIK**: Faster for position-only, struggles with orientation, simpler algorithm
+  - **DLS**: Reliable for full pose targets on a 6-DOF arm, and solves through
+    planar and floating joints; damping keeps it stable near singularities
+  - **FABRIK**: Needs no Jacobian and vectorises over many chains at once; fits
+    orientation alongside position, but full poses converge less often, and it
+    refuses planar and floating joints
   """
 
   @behaviour BB.IK.Solver

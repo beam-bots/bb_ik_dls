@@ -133,6 +133,8 @@ BB.IK.DLS.Tracker.update_target(tracker, Vec3.new(0.35, 0.25, 0.15))
 | `:step_size` | 0.1 | Maximum joint update per iteration (radians) |
 | `:respect_limits` | true | Clamp solved values to joint limits |
 | `:exclude_joints` | [] | Joint names to exclude from solving (e.g. grippers) |
+| `:check_collisions` | false | Verify the solution doesn't cause self-collision |
+| `:collision_margin` | 0.0 | Safety margin for collision checking (metres) |
 
 ## Algorithm
 
@@ -159,11 +161,11 @@ The damping factor prevents instability when J Jᵀ is near-singular (at kinemat
 
 | Aspect | DLS | FABRIK |
 |--------|-----|--------|
-| Orientation control | Excellent | Limited |
-| 6-DOF arms | Well suited | Struggles |
-| Speed per iteration | Slower | Faster |
-| Algorithm complexity | Matrix operations | Geometric |
-| Singularity handling | Damping | None |
+| Full pose targets on a 6-DOF arm | Reliable | Fitted alongside position, but converge less often |
+| Planar and floating joints | Solved through | Refused; scope past them with `source_link` |
+| Algorithm | Matrix operations on a Jacobian | Geometric, no Jacobian |
+| Singularity handling | Damping | No Jacobian to become singular |
+| Solving many chains at once | One solve per chain | Vectorises over a batch axis |
 
 ## Documentation
 
