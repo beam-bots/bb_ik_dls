@@ -101,6 +101,25 @@ defmodule BB.IK.DLS.TrackerTest do
     end
   end
 
+  describe "update_target/2" do
+    test "updates the current target and returns `:ok`" do
+      start_supervised!(TrackerTestRobot)
+
+      {:ok, pid} =
+        Tracker.start_link(
+          robot: TrackerTestRobot,
+          target_link: :tip,
+          source_link: :base_link,
+          initial_target: Vec3.new(0.35, 0.2, 0.0)
+        )
+
+      assert :ok = Tracker.update_target(pid, Vec3.new(0.3, 0.3, 0.0))
+      assert Tracker.status(pid).target == Vec3.new(0.3, 0.3, 0.0)
+
+      Tracker.stop(pid)
+    end
+  end
+
   describe "stop/2" do
     test "returns the configuration the last solve arrived at, not the robot's" do
       start_supervised!(TrackerTestRobot)
