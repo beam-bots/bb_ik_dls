@@ -11,6 +11,13 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.7.0](https://github.com/beam-bots/bb_ik_dls/compare/v0.6.1...v0.7.0) (2026-12-02)
+### Breaking Changes:
+
+* installer notice, stale doc examples, and `Tracker.update_target/2` return (#146) by James Harton
+
+
+
 ## [v0.6.1](https://github.com/beam-bots/bb_ik_dls/compare/v0.6.0...v0.6.1) (2026-10-12)
 
 
